@@ -7,26 +7,21 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary: '#0ea5e9',
-        secondary: '#a855f7',
-        accent: '#06b6d4',
+        obsidian: '#050814',
+        midnight: '#0b1024',
+        cyanGlow: '#22d3ee',
+        violetGlow: '#8b5cf6',
+        crisp: '#f8fafc',
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
+        heading: ['Space Grotesk', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'monospace'],
       },
-      animation: {
-        'float': 'float 6s ease-in-out infinite',
-        'glow': 'glow 2s ease-in-out infinite alternate',
-      },
-      keyframes: {
-        float: {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-20px)' },
-        },
-        glow: {
-          '0%': { boxShadow: '0 0 20px rgba(6, 182, 212, 0.3)' },
-          '100%': { boxShadow: '0 0 30px rgba(6, 182, 212, 0.6)' },
-        },
+      boxShadow: {
+        'neon-cyan': '0 20px 50px -12px rgba(34, 211, 238, 0.35)',
+        'neon-violet': '0 20px 50px -12px rgba(139, 92, 246, 0.4)',
+        'card-3d': '0 25px 60px -15px rgba(5, 8, 20, 0.35)',
       },
     },
   },

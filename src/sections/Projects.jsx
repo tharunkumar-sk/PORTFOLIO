@@ -1,149 +1,155 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { FaGithub, FaExternalLinkAlt } from 'react-icons/fa';
-import { SiReact, SiPython, SiTensorflow, SiMongodb, SiNodedotjs, SiFlutter } from 'react-icons/si';
+import React, { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { FaGithub, FaCheckCircle, FaLayerGroup } from 'react-icons/fa';
+import Tilt3DCard from '../components/Tilt3DCard';
+import { CognizantLogo, EconomicTimesLogo, NotionLogo } from '../components/BrandLogos';
+import { useActionFeedback } from '../components/ActionFeedback';
+import { PROJECTS } from '../data/portfolioData';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const Projects = () => {
-  const projects = [
-    {
-      title: 'Chronic Disease Management System',
-      description: 'AI-powered healthcare monitoring system that tracks patient metrics and predicts health risks using machine learning models.',
-      tags: ['Python', 'TensorFlow', 'React', 'FastAPI', 'MongoDB'],
-      icons: [<SiPython />, <SiTensorflow />, <SiReact />, <SiMongodb />],
-      github: 'https://github.com',
-      gradient: 'from-cyan-500 to-blue-500',
-    },
-    {
-      title: 'Women Safety Mobile Application',
-      description: 'Emergency alert system with live tracking and safety-based features for real-time protection.',
-      tags: ['Flutter', 'Firebase', 'Google Maps API', 'Node.js'],
-      icons: [<SiFlutter />, <SiNodedotjs />],
-      github: 'https://github.com',
-      gradient: 'from-purple-500 to-pink-500',
-    },
-    {
-      title: 'AI Travel Planner',
-      description: 'AI-based itinerary recommendation system that optimizes routes and budgets dynamically.',
-      tags: ['Python', 'OpenAI', 'React', 'Node.js', 'MongoDB'],
-      icons: [<SiPython />, <SiReact />, <SiNodedotjs />, <SiMongodb />],
-      github: 'https://github.com',
-      gradient: 'from-green-500 to-teal-500',
-    },
-  ];
+  const sectionRef = useRef(null);
+  const { triggerRedirect } = useActionFeedback();
 
-  const [hoveredIndex, setHoveredIndex] = useState(null);
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.from('.project-card', {
+        y: 40,
+        opacity: 0,
+        duration: 0.7,
+        stagger: 0.14,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top 76%',
+          once: true,
+        },
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  const renderBrandBadge = (project) => {
+    if (project.brandLogo === 'cognizant') {
+      return (
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-cyan-400/35">
+          <CognizantLogo />
+        </div>
+      );
+    }
+    if (project.brandLogo === 'economictimes') {
+      return (
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-rose-400/35">
+          <EconomicTimesLogo />
+        </div>
+      );
+    }
+    if (project.brandLogo === 'notion') {
+      return (
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-slate-400/35">
+          <NotionLogo />
+        </div>
+      );
+    }
+    return (
+      <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-mono font-semibold bg-cyan-400/15 text-cyan-300 border border-cyan-400/30">
+        <FaLayerGroup />
+        <span>{project.context}</span>
+      </span>
+    );
+  };
 
   return (
-    <section id="projects" className="min-h-screen py-20 relative">
-      <div className="container mx-auto px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-5xl font-bold mb-4">
-            Featured <span className="text-gradient">Projects</span>
-          </h2>
-          <div className="w-20 h-1 bg-gradient-to-r from-cyan-400 to-purple-600 mx-auto rounded-full" />
-        </motion.div>
+    <section
+      id="projects"
+      ref={sectionRef}
+      className="relative py-24 md:py-32 bg-obsidian text-white bg-grid-dark overflow-hidden"
+    >
+      <div className="pointer-events-none absolute top-16 left-1/4 w-96 h-96 rounded-full bg-cyan-500/10 blur-[120px]" />
+      <div className="container mx-auto px-6 relative z-10">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+            <div>
+              <span className="inline-block font-mono text-xs uppercase tracking-widest text-cyan-300 font-semibold mb-2">
+                Selected Work
+              </span>
+              <h2 className="font-heading text-4xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tight">
+                Featured <span className="text-gradient">Projects</span>
+              </h2>
+            </div>
+            <p className="text-slate-300 max-w-md text-sm md:text-base">
+              Real-world AI systems built for healthcare risk navigation, insurance fraud detection, and interactive productivity.
+            </p>
+          </div>
 
-        <div className="max-w-6xl mx-auto grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {projects.map((project, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 50 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: index * 0.1 }}
-              whileHover={{ y: -8 }}
-              onHoverStart={() => setHoveredIndex(index)}
-              onHoverEnd={() => setHoveredIndex(null)}
-              className="glass rounded-2xl p-6 relative overflow-hidden group"
-            >
-              {/* Gradient Background on Hover */}
-              <motion.div
-                className={`absolute inset-0 bg-gradient-to-br ${project.gradient} opacity-0 group-hover:opacity-10 transition-opacity duration-300`}
-              />
+          <div className="grid lg:grid-cols-3 gap-8">
+            {PROJECTS.map((project, idx) => (
+              <div key={project.id} className="project-card">
+                <Tilt3DCard
+                  baseRotate={idx === 1 ? 0 : idx === 0 ? -1.5 : 1.5}
+                  maxTilt={8}
+                  glareColor="rgba(34, 211, 238, 0.18)"
+                  className="h-full rounded-3xl bg-midnight/95 text-white p-7 border border-white/15 shadow-card-3d flex flex-col justify-between"
+                >
+                  <div>
+                    <div className={`h-1.5 w-20 rounded-full bg-gradient-to-r ${project.accent} mb-5`} />
 
-              {/* Border Glow Effect */}
-              <div className={`absolute inset-0 rounded-2xl transition-all duration-300 ${
-                hoveredIndex === index 
-                  ? 'ring-2 ring-cyan-400/50 shadow-lg shadow-cyan-400/20' 
-                  : ''
-              }`} />
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                      {renderBrandBadge(project)}
+                      <span className="text-[11px] font-mono text-slate-400">
+                        {project.category}
+                      </span>
+                    </div>
 
-              <div className="relative z-10">
-                {/* Tech Icons */}
-                <div className="flex gap-3 text-3xl text-cyan-400 mb-4">
-                  {project.icons.map((icon, i) => (
-                    <motion.div
-                      key={i}
-                      whileHover={{ scale: 1.2, rotate: 5 }}
-                      transition={{ type: 'spring', stiffness: 300 }}
+                    <h3 className="font-heading text-2xl font-bold text-white mb-3">
+                      {project.title}
+                    </h3>
+
+                    <p className="text-slate-300 text-sm leading-relaxed mb-5">
+                      {project.description}
+                    </p>
+
+                    <ul className="space-y-2 mb-6">
+                      {project.bullets.map((bullet, bIdx) => (
+                        <li
+                          key={bIdx}
+                          className="flex items-start gap-2.5 text-xs md:text-sm text-slate-300"
+                        >
+                          <FaCheckCircle className="text-cyan-400 mt-0.5 shrink-0" />
+                          <span>{bullet}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="pt-5 border-t border-white/10 flex flex-col gap-4">
+                    <div className="flex flex-wrap gap-2">
+                      {project.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-white/5 text-slate-200 border border-white/10"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => triggerRedirect(project.github, 'GitHub')}
+                      className="inline-flex items-center gap-2 text-xs font-semibold text-cyan-300 hover:text-white transition-colors w-fit"
                     >
-                      {icon}
-                    </motion.div>
-                  ))}
-                </div>
-
-                {/* Title */}
-                <h3 className="text-2xl font-bold mb-3 text-white group-hover:text-cyan-400 transition-colors">
-                  {project.title}
-                </h3>
-
-                {/* Description */}
-                <p className="text-gray-400 mb-4 leading-relaxed text-sm">
-                  {project.description}
-                </p>
-
-                {/* Tags */}
-                <div className="flex flex-wrap gap-2 mb-4">
-                  {project.tags.map((tag, i) => (
-                    <span
-                      key={i}
-                      className="text-xs px-3 py-1 rounded-full bg-cyan-400/10 text-cyan-400 border border-cyan-400/20"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-
-                {/* Links */}
-                <div className="flex gap-4">
-                  <a
-                    href={project.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 text-gray-400 hover:text-cyan-400 transition-colors"
-                  >
-                    <FaGithub className="text-xl" />
-                    <span className="text-sm font-medium">Code</span>
-                  </a>
-                  <a
-                    href={project.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 text-gray-400 hover:text-purple-400 transition-colors"
-                  >
-                    <FaExternalLinkAlt className="text-lg" />
-                    <span className="text-sm font-medium">Demo</span>
-                  </a>
-                </div>
+                      <FaGithub className="text-base" />
+                      <span>View on GitHub</span>
+                    </button>
+                  </div>
+                </Tilt3DCard>
               </div>
-
-              {/* Animated Corner Accent */}
-              <motion.div
-                className={`absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl ${project.gradient} opacity-20 blur-2xl`}
-                animate={{
-                  scale: hoveredIndex === index ? 1.5 : 1,
-                  opacity: hoveredIndex === index ? 0.3 : 0.2,
-                }}
-                transition={{ duration: 0.3 }}
-              />
-            </motion.div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     </section>

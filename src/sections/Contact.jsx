@@ -1,24 +1,39 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import emailjs from '@emailjs/browser';
-import { FaGithub, FaLinkedin, FaEnvelope, FaPaperPlane } from 'react-icons/fa';
-import { HiCheckCircle, HiXCircle } from 'react-icons/hi';
+import {
+  FaCopy,
+  FaCheck,
+  FaEnvelope,
+  FaGithub,
+  FaLinkedin,
+  FaPhoneAlt,
+  FaPaperPlane,
+} from 'react-icons/fa';
+import Tilt3DCard from '../components/Tilt3DCard';
+import { useActionFeedback } from '../components/ActionFeedback';
+import { PROFILE } from '../data/portfolioData';
+
+const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${PROFILE.email}`;
 
 const Contact = () => {
-  const formRef = useRef();
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    message: '',
-  });
+  const { triggerRedirect } = useActionFeedback();
+  const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [status, setStatus] = useState({ type: '', message: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(PROFILE.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch {
+      setStatus({ type: 'info', message: `Email: ${PROFILE.email}` });
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -27,239 +42,216 @@ const Contact = () => {
     setStatus({ type: '', message: '' });
 
     try {
-      // Replace these with your actual EmailJS credentials
-      // Get them from: https://www.emailjs.com/
-      await emailjs.sendForm(
-        'YOUR_SERVICE_ID', // Replace with your EmailJS service ID
-        'YOUR_TEMPLATE_ID', // Replace with your EmailJS template ID
-        formRef.current,
-        'YOUR_PUBLIC_KEY' // Replace with your EmailJS public key
-      );
+      const response = await fetch(FORMSUBMIT_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          message: formData.message,
+          _subject: `New Portfolio Message from ${formData.name}`,
+          _template: 'table',
+          _captcha: 'false',
+        }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok || data.success === false || data.success === 'false') {
+        throw new Error(data.message || 'Could not send via FormSubmit');
+      }
 
       setStatus({
         type: 'success',
-        message: 'Message sent successfully! I\'ll get back to you soon.',
+        message: 'Message delivered straight to my inbox! Thanks for reaching out.',
       });
       setFormData({ name: '', email: '', message: '' });
-    } catch (error) {
+    } catch {
       setStatus({
         type: 'error',
-        message: 'Failed to send message. Please try again or email me directly.',
+        message: `Delivery failed right now—please click the Mail button beside GitHub or copy ${PROFILE.email}.`,
       });
-      console.error('EmailJS Error:', error);
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const socialLinks = [
-    {
-      name: 'LinkedIn',
-      icon: <FaLinkedin />,
-      url: 'https://linkedin.com',
-      color: 'text-blue-400',
-      hoverColor: 'hover:text-blue-300',
-    },
-    {
-      name: 'GitHub',
-      icon: <FaGithub />,
-      url: 'https://github.com',
-      color: 'text-gray-400',
-      hoverColor: 'hover:text-white',
-    },
-    {
-      name: 'Email',
-      icon: <FaEnvelope />,
-      url: 'mailto:tharun@example.com',
-      color: 'text-cyan-400',
-      hoverColor: 'hover:text-cyan-300',
-    },
-  ];
-
   return (
-    <section id="contact" className="min-h-screen py-20 relative">
-      <div className="container mx-auto px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-5xl font-bold mb-4">
-            Get In <span className="text-gradient">Touch</span>
-          </h2>
-          <div className="w-20 h-1 bg-gradient-to-r from-cyan-400 to-purple-600 mx-auto rounded-full" />
-          <p className="text-gray-400 mt-6 max-w-2xl mx-auto">
-            Have a project in mind or want to collaborate? Feel free to reach out!
-          </p>
-        </motion.div>
+    <section
+      id="contact"
+      className="relative py-28 md:py-36 bg-obsidian text-white overflow-hidden"
+    >
+      {/* Giant Backdrop Typography */}
+      <div
+        className="pointer-events-none select-none absolute inset-x-0 top-12 md:top-8 flex justify-center overflow-hidden"
+        aria-hidden="true"
+      >
+        <span className="font-heading font-extrabold text-[18vw] md:text-[15vw] leading-none tracking-tighter text-white/[0.06] whitespace-nowrap">
+          CONTACT
+        </span>
+      </div>
 
-        <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-12">
-          {/* Left Side - Contact Form */}
-          <motion.div
-            initial={{ opacity: 0, x: -50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
+      <div className="container mx-auto px-6 relative z-10">
+        <div className="max-w-4xl mx-auto pt-8 md:pt-14">
+          {/* Overlapping 3D Tilted Glowing Cyan-to-Violet Card */}
+          <Tilt3DCard
+            maxTilt={5}
+            glareColor="rgba(255, 255, 255, 0.14)"
+            className="rounded-[2rem] p-[2px] bg-gradient-to-br from-cyan-400 via-indigo-500 to-violet-600 shadow-neon-violet"
           >
-            <div className="glass rounded-2xl p-8">
-              <h3 className="text-2xl font-bold mb-6 text-cyan-400">Send a Message</h3>
+            <div className="rounded-[calc(2rem-2px)] bg-midnight/95 backdrop-blur-xl p-7 sm:p-10 md:p-12">
+              <div className="grid md:grid-cols-12 gap-10 items-start">
+                {/* Left Direct Contact Details */}
+                <div className="md:col-span-5 space-y-6">
+                  <div>
+                    <span className="inline-block font-mono text-xs uppercase tracking-widest text-cyan-300 mb-2">
+                      Let&apos;s Connect
+                    </span>
+                    <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-white mb-3">
+                      Ready to build <span className="text-gradient">AI together</span>?
+                    </h2>
+                    <p className="text-slate-300 text-sm leading-relaxed">
+                      Want to collaborate on AI/ML, Generative AI, or intelligent automation? Send a message directly to my inbox.
+                    </p>
+                  </div>
 
-              <form ref={formRef} onSubmit={handleSubmit} className="space-y-6">
-                {/* Name Input */}
-                <div>
-                  <label htmlFor="name" className="block text-sm font-medium text-gray-300 mb-2">
-                    Name
-                  </label>
-                  <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    required
-                    className="w-full px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 outline-none transition-all text-white"
-                    placeholder="Your Name"
-                  />
+                  {/* Copy Email & Phone Pills */}
+                  <div className="space-y-3">
+                    <button
+                      type="button"
+                      onClick={handleCopyEmail}
+                      className="w-full flex items-center justify-between gap-2 px-4 py-3 rounded-xl bg-white/5 hover:bg-cyan-400/10 border border-white/15 hover:border-cyan-400/40 text-left transition-all"
+                    >
+                      <span className="text-xs font-mono text-cyan-200 truncate">
+                        {PROFILE.email}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-cyan-300 shrink-0">
+                        {copied ? <FaCheck /> : <FaCopy />}
+                        <span>{copied ? 'Copied' : 'Copy'}</span>
+                      </span>
+                    </button>
+
+                    <a
+                      href={`tel:${PROFILE.phone.replace(/\s+/g, '')}`}
+                      className="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-white/5 hover:bg-violet-500/10 border border-white/15 hover:border-violet-400/40 text-xs font-mono text-slate-200 transition-all"
+                    >
+                      <FaPhoneAlt className="text-violet-400 shrink-0" />
+                      <span>{PROFILE.phone}</span>
+                    </a>
+                  </div>
+
+                  {/* LinkedIn, GitHub, and Mail right beside GitHub */}
+                  <div className="flex flex-wrap gap-2.5 pt-1">
+                    <motion.button
+                      type="button"
+                      whileHover={{ scale: 1.06, y: -2 }}
+                      whileTap={{ scale: 0.94 }}
+                      onClick={() => triggerRedirect(PROFILE.linkedin, 'LinkedIn')}
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/5 border border-white/15 hover:border-cyan-400/50 text-xs font-semibold text-slate-200 hover:text-cyan-300 transition-colors"
+                    >
+                      <FaLinkedin className="text-base" />
+                      <span>LinkedIn</span>
+                    </motion.button>
+                    <motion.button
+                      type="button"
+                      whileHover={{ scale: 1.06, y: -2 }}
+                      whileTap={{ scale: 0.94 }}
+                      onClick={() => triggerRedirect(PROFILE.github, 'GitHub')}
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/5 border border-white/15 hover:border-violet-400/50 text-xs font-semibold text-slate-200 hover:text-violet-300 transition-colors"
+                    >
+                      <FaGithub className="text-base" />
+                      <span>GitHub</span>
+                    </motion.button>
+                    <motion.button
+                      type="button"
+                      whileHover={{ scale: 1.06, y: -2 }}
+                      whileTap={{ scale: 0.94 }}
+                      onClick={() => triggerRedirect(PROFILE.gmailComposeUrl, 'Gmail Compose')}
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/5 border border-white/15 hover:border-cyan-400/50 text-xs font-semibold text-slate-200 hover:text-cyan-300 transition-colors"
+                    >
+                      <FaEnvelope className="text-sm" />
+                      <span>Mail</span>
+                    </motion.button>
+                  </div>
                 </div>
 
-                {/* Email Input */}
-                <div>
-                  <label htmlFor="email" className="block text-sm font-medium text-gray-300 mb-2">
-                    Email
-                  </label>
-                  <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    required
-                    className="w-full px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 outline-none transition-all text-white"
-                    placeholder="your.email@example.com"
-                  />
-                </div>
+                {/* Right Direct-to-Inbox Form */}
+                <form onSubmit={handleSubmit} className="md:col-span-7 space-y-4">
+                  <div>
+                    <label htmlFor="name" className="block text-xs font-mono text-slate-300 mb-1.5">
+                      Your Name
+                    </label>
+                    <input
+                      id="name"
+                      name="name"
+                      type="text"
+                      required
+                      value={formData.name}
+                      onChange={handleChange}
+                      placeholder="Your name"
+                      className="w-full px-4 py-3 rounded-xl bg-obsidian/90 border border-white/15 focus:border-cyan-400 focus:outline-none text-sm text-white placeholder-slate-500"
+                    />
+                  </div>
 
-                {/* Message Input */}
-                <div>
-                  <label htmlFor="message" className="block text-sm font-medium text-gray-300 mb-2">
-                    Message
-                  </label>
-                  <textarea
-                    id="message"
-                    name="message"
-                    value={formData.message}
-                    onChange={handleChange}
-                    required
-                    rows="5"
-                    className="w-full px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 outline-none transition-all text-white resize-none"
-                    placeholder="Your message..."
-                  />
-                </div>
+                  <div>
+                    <label htmlFor="email" className="block text-xs font-mono text-slate-300 mb-1.5">
+                      Your Email
+                    </label>
+                    <input
+                      id="email"
+                      name="email"
+                      type="email"
+                      required
+                      value={formData.email}
+                      onChange={handleChange}
+                      placeholder="name@company.com"
+                      className="w-full px-4 py-3 rounded-xl bg-obsidian/90 border border-white/15 focus:border-cyan-400 focus:outline-none text-sm text-white placeholder-slate-500"
+                    />
+                  </div>
 
-                {/* Status Message */}
-                {status.message && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className={`flex items-center gap-2 p-4 rounded-lg ${
-                      status.type === 'success'
-                        ? 'bg-green-400/10 text-green-400 border border-green-400/30'
-                        : 'bg-red-400/10 text-red-400 border border-red-400/30'
-                    }`}
-                  >
-                    {status.type === 'success' ? (
-                      <HiCheckCircle className="text-2xl" />
-                    ) : (
-                      <HiXCircle className="text-2xl" />
-                    )}
-                    <span className="text-sm">{status.message}</span>
-                  </motion.div>
-                )}
+                  <div>
+                    <label htmlFor="message" className="block text-xs font-mono text-slate-300 mb-1.5">
+                      Message
+                    </label>
+                    <textarea
+                      id="message"
+                      name="message"
+                      rows={4}
+                      required
+                      value={formData.message}
+                      onChange={handleChange}
+                      placeholder="Tell me about the role, team, or AI project..."
+                      className="w-full px-4 py-3 rounded-xl bg-obsidian/90 border border-white/15 focus:border-cyan-400 focus:outline-none text-sm text-white placeholder-slate-500 resize-none"
+                    />
+                  </div>
 
-                {/* Submit Button */}
-                <motion.button
-                  type="submit"
-                  disabled={isSubmitting}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  className="w-full glass px-6 py-4 rounded-lg font-semibold text-cyan-400 border-cyan-400/30 hover:border-cyan-400/50 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <motion.div
-                        animate={{ rotate: 360 }}
-                        transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-                        className="w-5 h-5 border-2 border-cyan-400 border-t-transparent rounded-full"
-                      />
-                      Sending...
-                    </>
-                  ) : (
-                    <>
-                      <FaPaperPlane />
-                      Send Message
-                    </>
-                  )}
-                </motion.button>
-              </form>
-            </div>
-          </motion.div>
-
-          {/* Right Side - Social Links & Info */}
-          <motion.div
-            initial={{ opacity: 0, x: 50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="space-y-8"
-          >
-            {/* Social Links */}
-            <div className="glass rounded-2xl p-8">
-              <h3 className="text-2xl font-bold mb-6 text-purple-400">Connect With Me</h3>
-              <div className="space-y-4">
-                {socialLinks.map((link, index) => (
-                  <motion.a
-                    key={index}
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    whileHover={{ x: 10 }}
-                    className={`flex items-center gap-4 p-4 rounded-xl bg-gray-900/30 border border-gray-800 ${link.hoverColor} transition-all group`}
-                  >
-                    <div className={`text-3xl ${link.color}`}>{link.icon}</div>
-                    <div>
-                      <p className="font-semibold text-white group-hover:text-cyan-400 transition-colors">
-                        {link.name}
-                      </p>
-                      <p className="text-sm text-gray-500">
-                        {link.name === 'Email' ? 'tharun@example.com' : `@tharunkumar`}
-                      </p>
+                  {status.message && (
+                    <div
+                      className={`px-4 py-3 rounded-xl text-xs font-medium border ${
+                        status.type === 'success'
+                          ? 'bg-cyan-400/10 border-cyan-400/30 text-cyan-200'
+                          : 'bg-rose-500/10 border-rose-400/30 text-rose-200'
+                      }`}
+                    >
+                      {status.message}
                     </div>
-                  </motion.a>
-                ))}
-              </div>
-            </div>
+                  )}
 
-            {/* Additional Info */}
-            <div className="glass rounded-2xl p-8">
-              <h3 className="text-xl font-bold mb-4 text-cyan-400">Quick Info</h3>
-              <div className="space-y-3 text-gray-400">
-                <p className="flex items-start gap-2">
-                  <span className="text-cyan-400 mt-1">📍</span>
-                  <span>Chennai, Tamil Nadu, India</span>
-                </p>
-                <p className="flex items-start gap-2">
-                  <span className="text-cyan-400 mt-1">🎓</span>
-                  <span>RMKCET - AI & Data Science</span>
-                </p>
-                <p className="flex items-start gap-2">
-                  <span className="text-cyan-400 mt-1">💼</span>
-                  <span>Open to opportunities</span>
-                </p>
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full font-semibold text-obsidian bg-gradient-to-r from-cyan-400 to-violet-400 hover:shadow-neon-cyan transition-all disabled:opacity-60"
+                  >
+                    <FaPaperPlane className="text-sm" />
+                    <span>{isSubmitting ? 'Sending to Inbox...' : 'Send Message'}</span>
+                  </button>
+                </form>
               </div>
             </div>
-          </motion.div>
+          </Tilt3DCard>
         </div>
       </div>
     </section>

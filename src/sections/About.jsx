@@ -1,156 +1,242 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { FaGraduationCap, FaSchool } from 'react-icons/fa';
+import React, { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import {
+  FaGraduationCap,
+  FaMapMarkerAlt,
+  FaPython,
+  FaDatabase,
+  FaLayerGroup,
+  FaRobot,
+  FaBolt,
+} from 'react-icons/fa';
+import Tilt3DCard from '../components/Tilt3DCard';
+import {
+  AntigravityLogo,
+  MicrosoftLogo,
+  N8nLogo,
+  OllamaLogo,
+  OpenAILogo,
+} from '../components/BrandLogos';
+import { ABOUT_HIGHLIGHTS, EDUCATION, PROFILE } from '../data/portfolioData';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const TOP_HALO_BADGES = [
+  {
+    label: 'OpenAI / LLMs',
+    icon: <OpenAILogo className="w-4 h-4 text-cyan-300" />,
+    styleClass: 'bg-obsidian text-cyan-200 border-cyan-400/40',
+  },
+  {
+    label: 'Ollama',
+    icon: <OllamaLogo className="w-4 h-4 text-white" />,
+    styleClass: 'bg-obsidian text-white border-slate-700',
+  },
+  {
+    label: 'RAG',
+    icon: <FaLayerGroup className="text-sm text-violet-200" />,
+    styleClass: 'bg-violet-700 text-white border-violet-500',
+  },
+  {
+    label: 'Azure',
+    icon: <MicrosoftLogo className="w-4 h-4" />,
+    styleClass: 'bg-obsidian text-slate-100 border-sky-400/40',
+  },
+];
+
+const SIDE_LEFT_BADGES = [
+  {
+    label: 'n8n',
+    icon: <N8nLogo className="w-4 h-4" />,
+    styleClass: 'bg-obsidian text-rose-300 border-rose-400/40',
+  },
+  {
+    label: 'Agentic AI',
+    icon: <FaRobot className="text-sm text-cyan-300" />,
+    styleClass: 'bg-indigo-950 text-cyan-200 border-indigo-400/40',
+  },
+];
+
+const SIDE_RIGHT_BADGES = [
+  {
+    label: 'Antigravity',
+    icon: <AntigravityLogo className="w-4 h-4" />,
+    styleClass: 'bg-obsidian text-cyan-200 border-violet-400/45',
+  },
+  {
+    label: 'XGBoost',
+    icon: <FaBolt className="text-sm text-amber-300" />,
+    styleClass: 'bg-obsidian text-amber-200 border-amber-400/40',
+  },
+];
+
+const BOTTOM_HALO_BADGES = [
+  {
+    label: 'Python',
+    icon: <FaPython className="text-base" />,
+    styleClass: 'bg-gradient-to-br from-cyan-500 to-blue-600 text-white border-transparent',
+  },
+  {
+    label: 'SQL',
+    icon: <FaDatabase className="text-sm" />,
+    styleClass: 'bg-gradient-to-br from-violet-600 to-indigo-700 text-white border-transparent',
+  },
+];
+
+const HaloBadge = ({ badge }) => (
+  <div
+    className={`float-badge inline-flex items-center gap-2 px-3 py-2 rounded-2xl border shadow-lg ${badge.styleClass}`}
+  >
+    {badge.icon}
+    <span className="text-[11px] font-mono font-semibold whitespace-nowrap">{badge.label}</span>
+  </div>
+);
 
 const About = () => {
-  const education = [
-    {
-      icon: <FaSchool />,
-      title: 'High School',
-      year: '2018 - 2020',
-      description: 'Completed secondary education with strong focus on science and mathematics'
-    },
-    {
-      icon: <FaGraduationCap />,
-      title: 'RMKCET – AI & DS',
-      subtitle: 'B.Tech in Artificial Intelligence & Data Science',
-      year: '2021 - 2025',
-      cgpa: 'CGPA: 7.25',
-      description: 'Pre-Final Year student specializing in AI, ML, and Full Stack Development'
-    }
-  ];
+  const sectionRef = useRef(null);
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.2
-      }
-    }
-  };
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.from('.about-reveal', {
+        y: 36,
+        opacity: 0,
+        duration: 0.7,
+        stagger: 0.12,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top 78%',
+          once: true,
+        },
+      });
 
-  const itemVariants = {
-    hidden: { opacity: 0, x: -50 },
-    visible: {
-      opacity: 1,
-      x: 0,
-      transition: {
-        duration: 0.6
-      }
-    }
-  };
+      gsap.to('.float-badge', {
+        y: -5,
+        duration: 2.3,
+        repeat: -1,
+        yoyo: true,
+        stagger: 0.2,
+        ease: 'sine.inOut',
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
-    <section id="about" className="min-h-screen py-20 relative">
+    <section
+      id="about"
+      ref={sectionRef}
+      className="relative py-24 md:py-32 bg-crisp text-slate-900 bg-grid-light overflow-hidden"
+    >
       <div className="container mx-auto px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-5xl font-bold mb-4">
-            About <span className="text-gradient">Me</span>
-          </h2>
-          <div className="w-20 h-1 bg-gradient-to-r from-cyan-400 to-purple-600 mx-auto rounded-full" />
-        </motion.div>
-
-        <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12 items-center">
-          {/* Left Side - About Text */}
-          <motion.div
-            initial={{ opacity: 0, x: -50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="space-y-6"
-          >
-            <div className="glass p-8 rounded-2xl">
-              <ul className="space-y-4 text-lg text-gray-300 leading-relaxed list-disc pl-6">
-                <li>
-                  I’m currently pursuing <span className="text-cyan-400 font-semibold">B.Tech in Artificial Intelligence & Data Science</span> at <span className="text-cyan-400 font-semibold">RMK College of Engineering and Technology</span> (CGPA: <span className="text-cyan-400 font-semibold">7.25</span>).
-                </li>
-                <li>
-                  I’m interested in building <span className="text-purple-400 font-semibold">full-stack applications</span>, designing <span className="text-purple-400 font-semibold">backend systems</span>, and working with <span className="text-purple-400 font-semibold">data</span> to create meaningful insights.
-                </li>
-                <li>
-                  I work primarily with <span className="text-cyan-400 font-semibold">Java</span>, <span className="text-cyan-400 font-semibold">SQL</span>, and <span className="text-cyan-400 font-semibold">REST APIs</span> to develop scalable applications.
-                </li>
-                <li>
-                  I have also implemented <span className="text-purple-400 font-semibold">machine learning models</span> as part of my academic and personal projects, and I’m exploring <span className="text-purple-400 font-semibold">cloud fundamentals</span> to understand modern deployment practices.
-                </li>
-                <li>
-                  I actively participate in <span className="text-cyan-400 font-semibold">hackathons</span> and continuously improve my technical skills through hands-on learning and real-world projects.
-                </li>
-              </ul>
+        <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-12 items-center">
+          {/* Left Side - Framed 3D Card Surrounded Evenly by Non-Overlapping AI Logos */}
+          <div className="lg:col-span-5 about-reveal flex flex-col items-center gap-4">
+            {/* Top Row - 4 Evenly Spaced Badges */}
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
+              {TOP_HALO_BADGES.map((badge) => (
+                <HaloBadge key={badge.label} badge={badge} />
+              ))}
             </div>
-          </motion.div>
 
-          {/* Right Side - Education Timeline */}
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            className="space-y-6"
-          >
-            <h3 className="text-3xl font-bold text-cyan-400 mb-8">Education Journey</h3>
-            
-            {education.map((edu, index) => (
-              <motion.div
-                key={index}
-                variants={itemVariants}
-                className="glass p-6 rounded-2xl glass-hover relative overflow-hidden"
+            {/* Middle Row - Side Rails + Unobstructed 3D Profile Card */}
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full">
+              <div className="flex sm:flex-col items-center justify-center gap-3 shrink-0">
+                {SIDE_LEFT_BADGES.map((badge) => (
+                  <HaloBadge key={badge.label} badge={badge} />
+                ))}
+              </div>
+
+              <Tilt3DCard
+                baseRotate={-2}
+                maxTilt={9}
+                className="w-full max-w-[275px] rounded-[2rem] bg-obsidian text-white p-6 shadow-card-3d border-2 border-slate-900 shrink-0"
               >
-                {/* Timeline Line */}
-                {index !== education.length - 1 && (
-                  <div className="absolute left-8 top-full w-0.5 h-6 bg-gradient-to-b from-cyan-400 to-transparent" />
-                )}
-
-                <div className="flex items-start gap-4">
-                  {/* Icon */}
-                  <div className="text-4xl text-cyan-400 mt-1">
-                    {edu.icon}
-                  </div>
-
-                  {/* Content */}
-                  <div className="flex-1">
-                    <div className="flex items-center gap-3 mb-2">
-                      <h4 className="text-xl font-bold text-white">{edu.title}</h4>
-                      <span className="text-sm text-gray-400 px-3 py-1 rounded-full bg-gray-800/50">
-                        {edu.year}
-                      </span>
-                    </div>
-                    
-                    {edu.subtitle && (
-                      <p className="text-cyan-400 font-medium mb-1">{edu.subtitle}</p>
-                    )}
-                    
-                    {edu.cgpa && (
-                      <p className="text-purple-400 font-semibold mb-2">{edu.cgpa}</p>
-                    )}
-                    
-                    <p className="text-gray-400 text-sm">{edu.description}</p>
-                  </div>
+                <div className="flex items-center justify-between mb-6">
+                  <span className="px-3 py-1 rounded-full bg-cyan-400/15 text-cyan-300 text-[11px] font-mono border border-cyan-400/30">
+                    AI &amp; ML PROFILE
+                  </span>
+                  <MicrosoftLogo className="w-5 h-5" />
                 </div>
 
-                {/* Glow Effect */}
-                <motion.div
-                  className="absolute inset-0 bg-gradient-to-r from-cyan-500/0 via-cyan-500/10 to-cyan-500/0"
-                  animate={{
-                    x: ['-100%', '100%'],
-                  }}
-                  transition={{
-                    duration: 3,
-                    repeat: Infinity,
-                    ease: 'linear',
-                    delay: index * 0.5
-                  }}
-                />
-              </motion.div>
-            ))}
-          </motion.div>
+                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-cyan-400 via-indigo-500 to-violet-600 flex items-center justify-center font-heading text-2xl font-extrabold text-obsidian mb-5 shadow-neon-cyan">
+                  TSK
+                </div>
+
+                <h3 className="font-heading text-xl font-bold text-white mb-1">{PROFILE.name}</h3>
+                <p className="text-cyan-300 text-xs font-medium mb-4">
+                  AI &amp; ML Engineer · Agentic Workflows
+                </p>
+
+                <div className="space-y-2.5 text-xs text-slate-300 border-t border-white/10 pt-4">
+                  <div className="flex items-center gap-2">
+                    <FaMapMarkerAlt className="text-violet-400 shrink-0" />
+                    <span>{PROFILE.location}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <FaGraduationCap className="text-cyan-400 shrink-0" />
+                    <span>RMKCET · CGPA 7.25 · 2027 Batch</span>
+                  </div>
+                </div>
+              </Tilt3DCard>
+
+              <div className="flex sm:flex-col items-center justify-center gap-3 shrink-0">
+                {SIDE_RIGHT_BADGES.map((badge) => (
+                  <HaloBadge key={badge.label} badge={badge} />
+                ))}
+              </div>
+            </div>
+
+            {/* Bottom Row - Evenly Spaced Badges */}
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              {BOTTOM_HALO_BADGES.map((badge) => (
+                <HaloBadge key={badge.label} badge={badge} />
+              ))}
+            </div>
+          </div>
+
+          {/* Right Side - "Hello!" Story + Education */}
+          <div className="lg:col-span-7 space-y-8">
+            <div className="about-reveal">
+              <span className="inline-block font-mono text-xs uppercase tracking-widest text-violet-700 font-semibold mb-2">
+                About Me
+              </span>
+              <h2 className="font-heading text-5xl md:text-6xl font-extrabold text-slate-950 tracking-tight mb-5">
+                Hello<span className="text-gradient">!</span>
+              </h2>
+              <div className="space-y-4 text-slate-700 text-base md:text-lg leading-relaxed">
+                {ABOUT_HIGHLIGHTS.map((item, idx) => (
+                  <p key={idx}>{item}</p>
+                ))}
+              </div>
+            </div>
+
+            {/* Education Cards (Active Backlogs removed) */}
+            <div className="about-reveal grid sm:grid-cols-2 gap-4">
+              {EDUCATION.map((edu, idx) => (
+                <Tilt3DCard
+                  key={idx}
+                  maxTilt={6}
+                  glareColor="rgba(139, 92, 246, 0.14)"
+                  className="rounded-2xl bg-white p-6 border border-slate-200 shadow-lg"
+                >
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span className="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-950 text-cyan-300">
+                      {edu.period}
+                    </span>
+                    <span className="text-xs font-semibold text-violet-700">{edu.badge}</span>
+                  </div>
+                  <h4 className="font-heading text-lg font-bold text-slate-950 mb-1">
+                    {edu.institution}
+                  </h4>
+                  <p className="text-sm text-slate-600 mb-2">{edu.degree}</p>
+                  <p className="text-xs font-mono font-semibold text-slate-800">{edu.meta}</p>
+                </Tilt3DCard>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </section>
