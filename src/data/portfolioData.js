@@ -56,7 +56,7 @@ export const PROJECTS = [
     ],
     tags: ['Python', 'Logistic Regression', 'SHAP', 'Generative AI', 'Safety Guardrails'],
     accent: 'from-cyan-400 to-blue-600',
-    github: 'https://github.com/tharunkumar-sk',
+    github: 'https://github.com/tharunkumar-sk/ED-Utilization-Risk-Care-Navigation',
   },
   {
     id: 'fraud-detection',
@@ -72,7 +72,7 @@ export const PROJECTS = [
     ],
     tags: ['XGBoost', 'SMOTE', 'SHAP', 'FastAPI', 'Streamlit'],
     accent: 'from-violet-500 to-rose-500',
-    github: 'https://github.com/tharunkumar-sk',
+    github: 'https://github.com/tharunkumar-sk/insurance-fraud-detector',
   },
   {
     id: 'notion-clone',
@@ -88,7 +88,7 @@ export const PROJECTS = [
     ],
     tags: ['Tailwind CSS', 'Framer Motion', 'UI Architecture', 'Data Visualization'],
     accent: 'from-sky-400 to-violet-600',
-    github: 'https://github.com/tharunkumar-sk',
+    github: 'https://github.com/tharunkumar-sk/NOTION-CLONE',
   },
 ];
 
